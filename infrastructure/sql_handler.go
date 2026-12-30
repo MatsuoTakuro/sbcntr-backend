@@ -111,6 +111,7 @@ func (handler *SQLHandler) Where(ctx context.Context, out interface{}, table str
 		span.RecordError(err)
 		return err
 	}
+	defer stmt.Close()
 
 	err = stmt.SelectContext(ctx, out, whereArgs)
 	if err != nil {
@@ -173,6 +174,7 @@ func (handler *SQLHandler) Count(ctx context.Context, out *int, table string, wh
 		span.RecordError(err)
 		return err
 	}
+	defer stmt.Close()
 
 	err = stmt.GetContext(ctx, &count, whereArgs)
 	*out = count
