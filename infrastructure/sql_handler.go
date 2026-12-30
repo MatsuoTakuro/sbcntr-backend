@@ -69,6 +69,8 @@ func NewSQLHandler() *SQLHandler {
 			log.Fatalf("Error: No database connection established: %v", err)
 		}
 		conn := sqlx.NewDb(db, dbType)
+		conn.SetMaxOpenConns(20)
+		conn.SetMaxIdleConns(20)
 		err = conn.Ping()
 		if err != nil {
 			db.Close()
