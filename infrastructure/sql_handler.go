@@ -106,14 +106,13 @@ func (handler *SQLHandler) Where(ctx context.Context, out interface{}, table str
 		attribute.String("db.sql.table", table),
 	)
 
-	stmt, err := handler.Conn.PrepareNamed(query)
+	namedQuery, args, err := sqlx.Named(query, whereArgs)
 	if err != nil {
 		span.RecordError(err)
 		return err
 	}
-	defer stmt.Close()
 
-	err = stmt.SelectContext(ctx, out, whereArgs)
+	err = handler.Conn.SelectContext(ctx, out, handler.Conn.Rebind(namedQuery), args...)
 	if err != nil {
 		span.RecordError(err)
 	}
@@ -169,14 +168,13 @@ func (handler *SQLHandler) Count(ctx context.Context, out *int, table string, wh
 	)
 
 	var count int
-	stmt, err := handler.Conn.PrepareNamed(query)
+	namedQuery, args, err := sqlx.Named(query, whereArgs)
 	if err != nil {
 		span.RecordError(err)
 		return err
 	}
-	defer stmt.Close()
 
-	err = stmt.GetContext(ctx, &count, whereArgs)
+	err = handler.Conn.GetContext(ctx, &count, handler.Conn.Rebind(namedQuery), args...)
 	*out = count
 	if err != nil {
 		span.RecordError(err)
